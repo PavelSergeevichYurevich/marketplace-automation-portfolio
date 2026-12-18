@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+<defs>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#77baff"/><stop offset="1" stop-color="#1657f5"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#478cff"/><stop offset=".5" stop-color="#195aea"/><stop offset=".51" stop-color="#1048cd"/><stop offset="1" stop-color="#438aff"/></linearGradient>
+ <linearGradient id="ice" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ccdeff"/></linearGradient>
+ <linearGradient id="kraft" x2=".8" y2="1"><stop stop-color="#ffdc9e"/><stop offset="1" stop-color="#eca75a"/></linearGradient>
+ <filter id="shadow" x="-60%" y="-70%" width="220%" height="260%"><feDropShadow dx="0" dy="14" stdDeviation="13" flood-color="#1746ae" flood-opacity=".2"/></filter>
+ <path id="face" d="M-145 0 Q-158 -7 -145 -14 L-14 -81 Q0 -88 14 -81 L145 -14 Q158 -7 145 0 L14 68 Q0 75 -14 68Z"/>
+ <path id="side" d="M-151 -7V9 Q-151 14 -145 18 L-14 86 Q0 93 14 86 L145 18 Q151 15 151 9V-7Z"/>
+ <g id="layer" filter="url(#shadow)"><use href="#side" fill="url(#edge)"/><use href="#face" fill="url(#blue)" stroke="#a4d5ff" stroke-width="2"/><use href="#face" transform="scale(.89)" fill="none" stroke="white" opacity=".55"/><path d="M89 36l34 -18" stroke="#96ffff" stroke-width="4" stroke-linecap="round"/></g>
+ <g id="tile" filter="url(#shadow)"><use href="#side" fill="#a5c5fc"/><use href="#face" fill="url(#ice)" stroke="white" stroke-width="3"/></g>
+ <g id="pin"><circle r="9" fill="#d2e5ff"/><circle r="5" stroke="white" stroke-width="2" fill="#337aff"/></g>
+</defs>
+<g fill="none" stroke="#bad1fa" stroke-width="1.5">
+<path d="M3 284L452 53M112 435L591 188M4 165L514 428M165 58L598 281" stroke-dasharray="4 6"/>
+<path d="M294 423L69 306Q53 296 69 287L283 176Q300 168 317 176L531 287Q547 296 531 306L306 423Q300 426 294 423Z"/>
+<path d="M184 251L83 199V141M407 247L520 189V140M397 328L474 368L541 333M188 325L102 369" stroke="#518eff" stroke-width="2.5"/>
+</g>
+<use href="#pin" x="102" y="369"/><use href="#pin" x="541" y="333"/>
+<use href="#layer" x="300" y="304"/>
+<g transform="translate(300 263)"><use href="#tile"/><g fill="#4a88f6"><circle cx="-114" cy="24" r="3"/><circle cx="-103" cy="30" r="3"/><circle cx="-92" cy="36" r="3"/></g></g>
+<use href="#layer" x="300" y="220"/>
+<g transform="translate(300 204)" filter="url(#shadow)">
+<path d="M-84 -95L0 -53V47L-84 3Z" fill="url(#kraft)"/>
+<path d="M0 -53L84 -95V3L0 47Z" fill="#d98d47"/>
+<path d="M-84 -95L0 -138L84 -95L0 -52Z" fill="#ffda99"/>
+<path d="M-84 -95L0 -52L84 -95" fill="none" stroke="#ffedc5" stroke-width="2"/>
+<path d="M-52 -111L32 -68V-36L52 -46V-78L-32 -121Z" fill="#fff1cd"/>
+<path d="M32 -68V-36L52 -46V-78Z" fill="#f3cf96"/>
+<g transform="translate(-70 -48) skewY(27)"><rect width="43" height="32" fill="#fffaf4" rx="2"/><path d="M6 6v13m4 -13v13m3 -13v13m6 -13v13m2 -13v13m5 -13v13m4 -13v13m6 -13v13M6 24h21" stroke="#444054" stroke-width="2"/></g>
+<path d="M53 -1v-16l-4 7m4 -7l4 3m6 8v-16l-4 7m4 -7l4 3M47 6l22 -11" stroke="#75441f" stroke-width="2.4" fill="none"/>
+</g>
+<g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+<g transform="translate(83 130)"><use href="#tile" transform="scale(.49)"/><text transform="matrix(.86 .44 -.86 .44 0 5)" font-size="39" fill="#af18c7">WB</text></g>
+<g transform="translate(520 126)"><use href="#tile" transform="scale(.49)"/><text transform="matrix(.86 -.44 .86 .44 8 2)" font-size="28" fill="#075bff">OZON</text></g>
+<g transform="translate(474 358)"><use href="#tile" transform="scale(.48)"/><text transform="matrix(.86 -.44 .86 .44 10 5)" font-size="46" fill="#ed3930">1С</text></g>
+</g>
+<use href="#pin" x="83" y="199"/><use href="#pin" x="520" y="189"/>
+</svg>
