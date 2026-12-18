@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { prepare } from '../js/adapters.js'
 import { calculate, summarize } from '../js/core.js'
-import { summary } from '../js/tables.js'
+import { controls, summary } from '../js/tables.js'
 import { Session } from '../js/state.js'
 import { workbook } from '../js/export.js'
 import { unzipSync, strFromU8 } from '../assets/fflate.mjs'
@@ -114,4 +114,71 @@ test('Экспорт текущих значений', () => {
     7,
   )
   assert.match(strFromU8(files['xl/worksheets/sheet1.xml']), /<v>349890<\/v>/)
+})
+
+function multiline() {
+  const sources = prepare(0, 0)
+  const rows = sources[0].rows
+  const first = rows.at(-1)
+  const items = [first, { ...first }, { ...first, sku: 'SKU-101', qty: 2 }]
+  rows.push(...items.slice(1))
+  return { sources, rows, items }
+}
+
+test('Две одинаковые позиции внутри одного акта учитываются обе', () => {
+  const { sources, items } = multiline()
+  const report = calculate(sources)
+  assert.deepEqual(report.documents[0].items, items)
+  assert.deepEqual(report.total.metrics[1], { qty: 14, cost: 6750, partial: false })
+  assert.equal(controls(report.documents).filter((r) => r[1] === 'Акт 101').length, 3)
+})
+
+test('Повтор исключается целиком при чередовании строк двух загрузок', () => {
+  const { sources, rows, items } = multiline()
+  const original = calculate(sources)
+  const copy = items.map((item) => ({ ...item, instance: 2 })).reverse()
+  rows.splice(5, 0, copy[0])
+  rows.push(...copy.slice(1))
+  const report = calculate(sources)
+  assert.deepEqual(report.lines, original.lines)
+  assert.deepEqual(report.documents[1].items, copy)
+  assert.equal(report.documents[1].reason, 'Дубликат акта')
+  const log = controls(report.documents).slice(1, 7)
+  assert.deepEqual(log.map((r) => r[2]), [1, 1, 1, 2, 2, 2])
+  assert.deepEqual(log.map((r) => r[5]), [
+    'Учтён', 'Учтён', 'Учтён',
+    'Исключён · Дубликат акта', 'Исключён · Дубликат акта', 'Исключён · Дубликат акта',
+  ])
+})
+
+test('Решение о повторной загрузке не зависит от состава товарных строк', () => {
+  const { sources, rows, items } = multiline()
+  const original = calculate(sources)
+  rows.push({ ...items[0], instance: 2 }, { ...items[1], instance: 2, qty: 30 })
+  assert.deepEqual(calculate(sources).lines, original.lines)
+})
+
+test('Самостоятельные акты с одинаковыми позициями сохраняются', () => {
+  const { sources, rows, items } = multiline()
+  rows.push(...items.map((item) => ({ ...item, doc: 'Акт 201' })))
+  const report = calculate(sources)
+  assert.deepEqual(report.total.metrics[1], { qty: 18, cost: 9090, partial: false })
+  assert.ok(report.documents.every((d) => !d.reason))
+})
+
+test('Одинаковые номера в разных магазинах независимы', () => {
+  const { sources, items } = multiline()
+  sources[1].rows.push(...items.map((item) => ({ ...item })))
+  assert.equal(calculate(sources).total.metrics[1].qty, 18)
+})
+
+test('Служебный экземпляр исключается целиком и не блокирует обычный акт', () => {
+  const { sources, rows, items } = multiline()
+  const original = calculate(sources)
+  rows.splice(4, 0, { ...items[0], instance: 2 }, { ...items[1], instance: 2, service: true })
+  const report = calculate(sources)
+  assert.deepEqual(report.lines, original.lines)
+  assert.equal(report.documents[0].reason, 'Служебный документ')
+  assert.equal(report.documents[0].items.length, 2)
+  assert.equal(report.documents[1].reason, '')
 })

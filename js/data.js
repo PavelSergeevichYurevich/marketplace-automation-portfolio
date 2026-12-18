@@ -41,6 +41,7 @@ export function sample() {
       sku: prices[i % 3].sku,
       qty: (i % 4) + 1,
       kind: wb ? 1 : 2,
+      instance: 1,
       doc: (wb ? 'Акт ' : 'Снятие ') + (101 + i),
     })
     return {

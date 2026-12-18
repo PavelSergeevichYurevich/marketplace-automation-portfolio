@@ -25,23 +25,39 @@ export function calculate(sources) {
   const prices = new Map(
     sources.find((s) => s.name === priceName).rows.map((r) => [r.sku, r.price]),
   )
-  const lines = [],
-    documents = [],
-    seen = new Set()
+  const lines = []
+  const documents = []
+  const acceptedActs = new Set()
   for (const { name, platform, rows } of sources.filter((s) => s.platform)) {
+    const instances = new Map()
+    const excluded = new Set()
     for (const row of rows) {
-      const { sku, qty, kind, doc, service } = row
-      if (doc) {
-        const key = JSON.stringify([name, doc, sku, qty])
-        const reason = service
-          ? 'Служебный документ'
-          : kind === 1 && seen.has(key)
-            ? 'Дубликат акта'
-            : ''
-        documents.push({ name, platform, ...row, reason })
-        if (reason) continue
-        seen.add(key)
+      const { doc, instance, kind } = row
+      if (!doc) continue
+      const key = JSON.stringify([doc, instance])
+      if (!instances.has(key)) {
+        instances.set(key, { name, platform, doc, instance, kind, items: [] })
       }
+      instances.get(key).items.push(row)
+    }
+
+    // Одно решение на экземпляр, даже если его строки идут вперемешку.
+    for (const document of instances.values()) {
+      const { doc, kind, items } = document
+      const act = JSON.stringify([name, doc])
+      let reason = ''
+      if (items.some((item) => item.service)) reason = 'Служебный документ'
+      else if (platform === 'WB' && kind === 1) {
+        if (acceptedActs.has(act)) reason = 'Дубликат акта'
+        else acceptedActs.add(act)
+      }
+      documents.push({ ...document, reason })
+      if (reason) for (const item of items) excluded.add(item)
+    }
+
+    for (const row of rows) {
+      if (excluded.has(row)) continue
+      const { sku, qty } = row
       const price = prices.get(sku) ?? null
       const cost = qty === 0 ? 0 : price === null ? null : qty * price
       lines.push({ name, platform, ...row, price, cost })

@@ -61,14 +61,17 @@ export function details(lines) {
 }
 export function controls(docs) {
   return [
-    ['Магазин', 'Документ', 'SKU', 'Шт.', 'Решение'],
-    ...docs.map((d) => [
-      d.name,
-      d.doc,
-      d.sku,
-      d.qty,
-      d.reason ? 'Исключён · ' + d.reason : 'Учтён',
-    ]),
+    ['Магазин', 'Документ', 'Экземпляр', 'SKU', 'Шт.', 'Решение'],
+    ...docs.flatMap((d) =>
+      d.items.map((item) => [
+        d.name,
+        d.doc,
+        d.instance,
+        item.sku,
+        item.qty,
+        d.reason ? 'Исключён · ' + d.reason : 'Учтён',
+      ]),
+    ),
   ]
 }
 export function diagnostics(sources, report) {

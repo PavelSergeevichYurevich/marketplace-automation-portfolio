@@ -7,7 +7,10 @@ export function prepare(mode, scenario) {
       mode === 1 || (mode === 2 && !source.platform) ? 'Файл' : 'API'
   if (scenario === 1) sources.at(-1).rows[0].price = null
   const rows = sources[0].rows
-  if (scenario === 2) rows.push({ ...rows.at(-1) })
+  if (scenario === 2) {
+    const act = rows.filter((row) => row.doc === 'Акт 101' && row.instance === 1)
+    rows.push(...act.map((row) => ({ ...row, instance: 2 })))
+  }
   if (scenario === 4)
     rows.push({ ...rows.at(-1), doc: 'Справка 301', service: true, qty: 12 })
   if (scenario === 3) sources[1].rows = []

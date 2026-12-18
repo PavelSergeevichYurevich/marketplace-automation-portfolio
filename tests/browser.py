@@ -28,10 +28,13 @@ def screenshot(name):
 def exercise():
     page.goto(url)
     page.wait_for_selector('h1')
+    assert 'Приложение на PySide6 реализовано и прошло приёмку' in page.inner_text('main')
     screenshot('about')
     check()
     page.click('.hero .primary')
     page.wait_for_selector('aside', state='attached')
+    assert 'PySide6 реализовано и прошло приёмку' in page.inner_text('main')
+    screenshot('workspace')
     check()
     for key in ['analytics', 'range', 'promos', 'prices', 'plan', 'workspace', 'sources']:
         navigate(key)
@@ -62,6 +65,19 @@ def exercise():
             check()
             if i == 2:
                 assert page.locator('tbody tr').count() == (12 if scenario == 1 else 0)
+            if i == 3:
+                journal = [row.locator('td').all_inner_texts() for row in page.locator('tbody tr').all()]
+                assert sum(row[-1] == 'Учтён' for row in journal) == 9
+                if scenario == 2:
+                    assert journal[0][1:3] == ['Акт 101', '1']
+                    assert journal[1][1:3] == ['Акт 101', '2']
+                    assert journal[1][-1] == 'Исключён · Дубликат акта'
+                    page.locator('.tabs').evaluate("tabs => tabs.scrollIntoView()")
+                    page.evaluate("window.scrollBy(0, -85)")
+                    page.locator('.scroll').evaluate("box => box.scrollLeft = box.scrollWidth")
+                    page.screenshot(path=f'docs/journal-{width}.png')
+                if scenario == 4:
+                    assert journal[1][-1] == 'Исключён · Служебный документ'
             if i == 4:
                 assert ['Без замечаний','Нет цены','Дубликат','','Служебный','использован файл','использован файл'][scenario] in page.inner_text('tbody')
         page.click('[data-tab="1"]')
@@ -77,6 +93,8 @@ def exercise():
             page.click('#export')
         book = load_workbook(download.value.path().open('rb'))
         assert len(book.worksheets) == 7
+        exported = list(book['Контроль документов'].values)[1:]
+        assert [[str(cell) for cell in row] for row in exported] == journal
         totals = list(book['Сводка'].values)[-1]
         assert totals[1::2] == (755,11,10,int(scenario == 1))
         costs = [180690,2610,3330] if scenario == 1 else [349440,4860,4680]
